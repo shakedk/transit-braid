@@ -16,6 +16,8 @@ minor version (0.2.0) may change the API.
 
 ## [0.1.1] - 2026-11-26
 
+Tagged, but not on npm: 0.1.2 was approved first and includes this change.
+
 ### Changed
 
 - The README on npm shows a picture of what transit-braid draws, and links to the live demo and

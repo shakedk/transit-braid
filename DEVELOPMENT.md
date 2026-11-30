@@ -828,8 +828,10 @@ environment, which waits for a maintainer; and every staged version waits for a 
    `git push origin v0.2.0`.
 3. Approve the run's `npm` and `github-pages` deployments (Actions → the run → Review
    deployments).
-4. Approve each staged version with 2FA: `npm stage list`, `npm stage view <id>` (its files and
-   provenance), `npm stage approve <id>`.
+4. Approve each staged version with 2FA on npmjs.com (your account → Staged Packages), which
+   shows its files and provenance: `transit-braid` first, then `transit-braid-deck`. Approve
+   versions oldest first: an older version approved after a newer one could move `latest` back.
+   (The CLI's `npm stage approve <id>` answered 404 for these packages.)
 5. Publish the draft GitHub release.
 
 **Checking a release file.** Every tarball and SBOM on the GitHub release has a signed build
@@ -864,8 +866,7 @@ npm's own provenance: `npm audit signatures`.)
   # From a laptop, npm can't make provenance, so turn off what publishConfig asks for.
   npm stage publish --provenance=false ./transit-braid-0.1.0.tgz   # creates the package
   npm stage publish --provenance=false ./transit-braid-deck-0.1.0.tgz
-  npm stage list                                     # the stage ids
-  npm stage approve <id>                             # each, with 2FA
+  # Then approve both on npmjs.com (your account → Staged Packages), with 2FA.
   ```
 
   Then, on npmjs.com, each package's Settings → Publishing access → "Require two-factor
