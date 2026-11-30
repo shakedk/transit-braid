@@ -19,9 +19,8 @@ computes geometry only, so any map library can draw the result.
 <img src="docs/img/before-after.svg" width="820" alt="Four routes that share a street: drawn as given they hide each other; transit-braid draws each in its own lane">
 
 **48 seconds in the live demo:** 25 of Tel Aviv's bus routes, side by side, zoomed and edited.
+
 https://github.com/user-attachments/assets/88ad24b8-6df1-4a80-b8c3-7a93592c8728
-
-
 
 ```sh
 npm install transit-braid
