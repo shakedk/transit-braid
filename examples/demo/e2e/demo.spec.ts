@@ -156,6 +156,55 @@ test('moving a route: drag one of its points and the drawn line moves', async ({
   expect(errors).toEqual([]);
 });
 
+/** Next markers along a route are a marker's size apart; only the route's end may sit closer. */
+const spacedOut = (markers: { x: number; y: number }[]): boolean =>
+  markers.slice(1, -1).every((b, k) => {
+    const a = markers[k]!;
+    return Math.hypot(a.x - b.x, a.y - b.y) >= 27;
+  });
+
+test('a long route gets markers spaced out on screen, and more of its points when zoomed in', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await page.locator('#network').selectOption('tel-aviv');
+  await expect(page.locator('#status')).toContainText('25 routes side by side');
+  // Route 18 has 627 points: a marker on each would pile them on top of each other.
+  await page.locator('#routes .pick', { hasText: /^18$/ }).click();
+  await expect.poll(async () => (await state(page)).editing).toBe('22018-1');
+  const shown = (): Promise<{ point: number; x: number; y: number }[]> =>
+    page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.maplibregl-marker')]
+        .map((m) => {
+          const r = m.getBoundingClientRect();
+          return { point: Number(m.dataset['point']), x: r.x + r.width / 2, y: r.y + r.height / 2 };
+        })
+        .toSorted((a, b) => a.point - b.point),
+    );
+
+  const before = await shown();
+  expect(before.length).toBeGreaterThan(2);
+  expect(before.length).toBeLessThan(150);
+  expect(spacedOut(before)).toBe(true);
+
+  // Zoom in two steps on a marker in the middle: points that had none get a marker.
+  const middle = before[Math.floor(before.length / 2)]!;
+  const box = (await page.locator('#map').boundingBox())!;
+  await page.evaluate(
+    ([x, y]) => {
+      const map = window.braidDebug!.map;
+      map.jumpTo({ center: map.unproject([x, y]), zoom: map.getZoom() + 2 });
+    },
+    [middle.x - box.x, middle.y - box.y] satisfies [number, number],
+  );
+  const had = new Set(before.map((m) => m.point));
+  await expect.poll(async () => (await shown()).some((m) => !had.has(m.point))).toBe(true);
+  const after = await shown();
+  expect(after.length).toBeLessThan(150);
+  expect(spacedOut(after)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('rapid edits: only the newest change is computed and drawn', async ({ page }) => {
   const errors = await open(page);
   const counts = () =>

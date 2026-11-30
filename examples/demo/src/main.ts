@@ -35,6 +35,7 @@ import {
   type Rgb,
   toRoutesInput,
 } from './edit.ts';
+import { pointsToShow } from './markers.ts';
 import { type Network, NETWORKS } from './networks.ts';
 import type { LngLat } from './project.ts';
 
@@ -365,13 +366,35 @@ const redraw = (): void => {
 // --- Moving a route: draggable markers on its points ---
 
 let markers: Marker[] = [];
+/** The route and the point indexes the markers were made for, so a pan that keeps both is free. */
+let markersFor: { route: DemoRoute | undefined; indexes: string } = {
+  route: undefined,
+  indexes: '',
+};
 
+/**
+ * Puts draggable markers on the picked route's points, spaced out on screen (`pointsToShow`): a
+ * real route has hundreds of points. Runs again after each pan or zoom, so zooming in reaches
+ * more points.
+ */
 function showMarkers(): void {
+  const route = routes.find((r) => r.id === editing);
+  const box = map.getContainer();
+  const withMarker = route
+    ? pointsToShow(
+        route.points.map((p) => map.project(p)),
+        box.clientWidth,
+        box.clientHeight,
+      )
+    : [];
+  const indexes = withMarker.join(',');
+  if (route === markersFor.route && indexes === markersFor.indexes) return;
+  markersFor = { route, indexes };
   for (const m of markers) m.remove();
   markers = [];
-  const route = routes.find((r) => r.id === editing);
   if (!route) return;
-  markers = route.points.map((p, index) => {
+  markers = withMarker.map((index) => {
+    const p = route.points[index]!;
     const marker = new Marker({ draggable: true, scale: 0.6 }).setLngLat(p).addTo(map);
     marker.getElement().dataset['point'] = String(index);
     marker.on('dragend', () => {
@@ -607,6 +630,8 @@ map.on('load', () => {
   addButton.disabled = false;
   void pickNetwork(network);
 });
+// The picked route's markers follow the view: a pan or zoom shows the points near it.
+map.on('moveend', showMarkers);
 // Widths are in pixels, so the offsets in meters change with zoom: draw again after zooming.
 map.on('zoomend', () => {
   if (sideBox.checked) redraw();

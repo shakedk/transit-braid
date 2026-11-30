@@ -422,7 +422,8 @@ showing each route's direction. Every change calls it again, through one session
   many share a street; the panel says how many).
 - **Edit routes** (the button under Network) turns edit mode on: a click on a line, or on its
   name in the list, picks it; then drag its points on the map (drawn again on release; live
-  dragging comes later). **Done editing** turns it off.
+  dragging comes later). A long route shows markers only on points spaced out on screen and near
+  the view, so zooming in reaches more of them. **Done editing** turns it off.
 - **Remove** a route with its ✕ in the list; **Undo** takes edits back, newest first.
 - **Add route**: click points on the map, then **Finish** (at least two different points);
   **Cancel** drops it.
