@@ -65,7 +65,7 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json && vite build"
   },
   "devDependencies": {
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   },
   "engines": {
     "node": ">=24"
