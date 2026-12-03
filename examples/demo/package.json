@@ -10,14 +10,14 @@
     "preview:site": "vite preview --mode site"
   },
   "dependencies": {
-    "@deck.gl/core": "^9.4.1",
-    "@deck.gl/layers": "^9.4.1",
-    "@deck.gl/mapbox": "^9.4.1",
+    "@deck.gl/core": "^9.4.2",
+    "@deck.gl/layers": "^9.4.2",
+    "@deck.gl/mapbox": "^9.4.2",
     "maplibre-gl": "^6.19.0",
     "transit-braid": "workspace:*",
     "transit-braid-deck": "workspace:*"
   },
   "devDependencies": {
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   }
 }
